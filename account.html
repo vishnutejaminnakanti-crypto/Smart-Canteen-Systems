@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Account - Smart Canteen</title>
+    <link rel="icon" type="image/icon" href="logo-search-grid-2x.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #002f43;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #146552;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .profile-section {
+            background: rgba(20, 101, 82, 0.2);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #146552;
+            margin: 0 auto 10px;
+            display: block;
+        }
+
+        .upload-photo-btn {
+            background: #146552;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .upload-photo-btn:hover {
+            background: #0f4d3d;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        .profile-info p {
+            margin: 10px 0;
+            font-size: 16px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-info strong {
+            min-width: 120px;
+            display: inline-block;
+        }
+
+        .profile-info input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 5px 0;
+            margin-left: 10px;
+            flex: 1;
+            max-width: 300px;
+            outline: none;
+        }
+
+        .profile-info input:focus {
+            border-bottom: 2px solid #146552;
+        }
+
+        .profile-info input[readonly] {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+
+        .save-btn {
+            background: #146552;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .save-btn:hover {
+            background: #0f4d3d;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #c9302c;
+        }
+
+        .orders-section {
+            background: rgba(20, 101, 82, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .orders-section.collapsed {
+            display: none;
+        }
+
+        .orders-section h2 {
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(20, 101, 82, 0.3);
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 13px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #bec6cb;
+        }
+
+        .token-col {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .search-input option {
+            background: #002f43;
+            color: white;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-btn {
+            background: #146552;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-btn:hover {
+            background: #0f4d3d;
+        }
+
+        .clear-btn {
+            background: #d9534f;
+        }
+
+        .clear-btn:hover {
+            background: #c9302c;
+        }
+
+        .stats-section {
+            background: rgba(20, 101, 82, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>👤 My Account</h1>
+        <div class="header-buttons">
+            <button class="header-btn" onclick="window.location.href='adminhomepage.html'">Menu</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <img id="profilePhoto" class="profile-photo" src="" alt="Profile Photo">
+            <input type="file" id="photoInput" accept="image/*" onchange="uploadPhoto()">
+            <button class="upload-photo-btn" onclick="document.getElementById('photoInput').click()">Change
+                Photo</button>
+
+            <div class="profile-info">
+                <form id="profileForm">
+                    <p><strong>Name:</strong> <input type="text" id="adminName" value="Loading..."></p>
+                    <p><strong>Email:</strong> <input type="email" id="adminEmail" value="Loading..." readonly></p>
+                    <p><strong>Phone:</strong> <input type="tel" id="adminPhone" value="Loading..."
+                            placeholder="Enter phone number"></p>
+                    <p><strong>Restaurant:</strong> <input type="text" id="restaurantName" value="Loading..."></p>
+                    <button type="button" class="save-btn" onclick="updateProfile()">Save Changes</button>
+                </form>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Orders Section -->
+        <div class="orders-section" id="ordersSection">
+            <h2>Orders Analytics</h2>
+
+            <!-- Statistics Section -->
+            <div class="stats-section" id="statsSection">
+                <div class="stat-card">
+                    <h3 id="totalOrdersLabel">Total Orders (All Time)</h3>
+                    <div class="stat-value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="monthlyOrdersLabel">This Month's Orders</h3>
+                    <div class="stat-value" id="monthlyOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="monthlyRevenueLabel">This Month's Revenue</h3>
+                    <div class="stat-value" id="monthlyRevenue">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="yearlyRevenueLabel">This Year's Revenue</h3>
+                    <div class="stat-value" id="yearlyRevenue">₹0</div>
+                </div>
+            </div>
+
+            <!-- Search Filters -->
+            <div class="search-filters">
+                <input type="text" id="searchCustomer" class="search-input" placeholder="Search by customer name...">
+                <select id="searchMonth" class="search-input">
+                    <option value="">All Months</option>
+                    <option value="0">January</option>
+                    <option value="1">February</option>
+                    <option value="2">March</option>
+                    <option value="3">April</option>
+                    <option value="4">May</option>
+                    <option value="5">June</option>
+                    <option value="6">July</option>
+                    <option value="7">August</option>
+                    <option value="8">September</option>
+                    <option value="9">October</option>
+                    <option value="10">November</option>
+                    <option value="11">December</option>
+                </select>
+                <select id="searchYear" class="search-input">
+                    <option value="">All Years</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                </select>
+                <button class="search-btn" onclick="filterOrders()">Search</button>
+                <button class="search-btn clear-btn" onclick="clearFilters()">Clear</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Date/Time</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody">
+                    <tr>
+                        <td colspan="7" class="no-data">Loading orders...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="frontend/js/api.js"></script>
+    <script>
+        // Check authentication
+        if (!adminAPI.isLoggedIn()) {
+            window.location.href = 'login.html';
+        }
+
+        // Store all orders for filtering
+        let allOrders = [];
+
+        // Load admin profile
+        async function loadProfile() {
+            try {
+                const profile = await adminAPI.getProfile();
+                document.getElementById('adminName').value = profile.username || 'N/A';
+                document.getElementById('adminEmail').value = profile.email || 'N/A';
+                document.getElementById('adminPhone').value = profile.phone || '';
+                document.getElementById('restaurantName').value = profile.restaurantName || '';
+
+                // Set profile photo
+                const photoElement = document.getElementById('profilePhoto');
+                if (profile.profileImage) {
+                    photoElement.src = profile.profileImage;
+                } else {
+                    photoElement.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect fill="%23146552"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="white" font-size="50">' + (profile.username ? profile.username[0].toUpperCase() : 'A') + '</text></svg>';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                console.log('Loading statistics...');
+                const response = await fetch('http://localhost:3000/api/orders/admin/statistics', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+                    }
+                });
+
+                console.log('Statistics response status:', response.status);
+
+                if (response.ok) {
+                    const stats = await response.json();
+                    console.log('Statistics data:', stats);
+                    document.getElementById('totalOrders').textContent = stats.totalOrders || 0;
+                    document.getElementById('monthlyOrders').textContent = stats.monthlyOrders || 0;
+                    document.getElementById('monthlyRevenue').textContent = '₹' + (stats.monthlyRevenue || 0);
+                    document.getElementById('yearlyRevenue').textContent = '₹' + (stats.yearlyRevenue || 0);
+                } else {
+                    const errorText = await response.text();
+                    console.error('Statistics API error:', response.status, errorText);
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load orders
+        async function loadOrders() {
+            try {
+                const orders = await ordersAPI.getAdminOrders();
+                allOrders = orders; // Store for filtering
+
+                // Populate year dropdown
+                populateYearDropdown(orders);
+
+                displayOrders(orders);
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersBody').innerHTML = '<tr><td colspan="7" class="no-data">Error loading orders</td></tr>';
+            }
+        }
+
+        // Display orders in table
+        function displayOrders(orders) {
+            const tbody = document.getElementById('ordersBody');
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No orders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(order => {
+                const orderDate = new Date(order.createdAt);
+                const dateStr = orderDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+                const timeStr = orderDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                <tr>
+                    <td class="token-col">${order.tokenNumber || 'N/A'}</td>
+                    <td>${order.customerName || 'N/A'}</td>
+                    <td>${order.customerPhone || 'N/A'}</td>
+                    <td><small>${dateStr}<br>${timeStr}</small></td>
+                    <td>${order.items.map(item => item.menuItemId?.name || 'Item').join(', ')}</td>
+                    <td>₹${order.totalAmount || 0}</td>
+                    <td>${order.paymentMethod || 'N/A'}${order.paymentMethod === 'UPI' && order.paymentId ? '<br><small>' + order.paymentId + '</small>' : ''}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // Populate year dropdown
+        function populateYearDropdown(orders) {
+            const yearSelect = document.getElementById('searchYear');
+            const years = new Set();
+
+            orders.forEach(order => {
+                const year = new Date(order.createdAt).getFullYear();
+                years.add(year);
+            });
+
+            const sortedYears = Array.from(years).sort((a, b) => b - a);
+
+            sortedYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+        }
+
+        // Filter orders
+        function filterOrders() {
+            const customerSearch = document.getElementById('searchCustomer').value.toLowerCase();
+            const monthFilter = document.getElementById('searchMonth').value;
+            const yearFilter = document.getElementById('searchYear').value;
+
+            let filtered = allOrders;
+
+            // Filter by customer name
+            if (customerSearch) {
+                filtered = filtered.filter(order =>
+                    (order.customerName || '').toLowerCase().includes(customerSearch)
+                );
+            }
+
+            // Filter by month
+            if (monthFilter !== '') {
+                filtered = filtered.filter(order => {
+                    const orderMonth = new Date(order.createdAt).getMonth();
+                    return orderMonth === parseInt(monthFilter);
+                });
+            }
+
+            // Filter by year
+            if (yearFilter) {
+                filtered = filtered.filter(order => {
+                    const orderYear = new Date(order.createdAt).getFullYear();
+                    return orderYear === parseInt(yearFilter);
+                });
+            }
+
+            displayOrders(filtered);
+            updateStatistics(filtered, monthFilter, yearFilter);
+        }
+
+        // Update statistics based on filtered orders
+        function updateStatistics(filteredOrders, monthFilter, yearFilter) {
+            const totalOrders = filteredOrders.length;
+            const totalRevenue = filteredOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+            // Calculate monthly and yearly revenue based on filters
+            let monthlyRevenue = 0;
+            let yearlyRevenue = 0;
+            let monthlyOrders = 0;
+
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth();
+
+            // Month names for labels
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+
+            if (monthFilter !== '' && yearFilter) {
+                // Both month and year selected - show data for that specific month
+                monthlyRevenue = totalRevenue;
+                monthlyOrders = totalOrders;
+                yearlyRevenue = allOrders
+                    .filter(order => new Date(order.createdAt).getFullYear() === parseInt(yearFilter))
+                    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+                // Update labels
+                document.getElementById('totalOrdersLabel').textContent = `${monthNames[monthFilter]} ${yearFilter} Orders`;
+                document.getElementById('monthlyOrdersLabel').textContent = `${monthNames[monthFilter]} ${yearFilter} Orders`;
+                document.getElementById('monthlyRevenueLabel').textContent = `${monthNames[monthFilter]} ${yearFilter} Revenue`;
+                document.getElementById('yearlyRevenueLabel').textContent = `${yearFilter} Total Revenue`;
+            } else if (monthFilter !== '') {
+                // Only month selected - show data for that month across all years
+                monthlyRevenue = totalRevenue;
+                monthlyOrders = totalOrders;
+                yearlyRevenue = allOrders
+                    .filter(order => new Date(order.createdAt).getFullYear() === currentYear)
+                    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+                // Update labels
+                document.getElementById('totalOrdersLabel').textContent = `${monthNames[monthFilter]} Orders (All Years)`;
+                document.getElementById('monthlyOrdersLabel').textContent = `${monthNames[monthFilter]} Orders (All Years)`;
+                document.getElementById('monthlyRevenueLabel').textContent = `${monthNames[monthFilter]} Revenue (All Years)`;
+                document.getElementById('yearlyRevenueLabel').textContent = `${currentYear} Total Revenue`;
+            } else if (yearFilter) {
+                // Only year selected - show data for that year
+                yearlyRevenue = totalRevenue;
+                monthlyRevenue = allOrders
+                    .filter(order => {
+                        const orderDate = new Date(order.createdAt);
+                        return orderDate.getFullYear() === parseInt(yearFilter) &&
+                            orderDate.getMonth() === currentMonth;
+                    })
+                    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+                monthlyOrders = allOrders
+                    .filter(order => {
+                        const orderDate = new Date(order.createdAt);
+                        return orderDate.getFullYear() === parseInt(yearFilter) &&
+                            orderDate.getMonth() === currentMonth;
+                    }).length;
+
+                // Update labels
+                document.getElementById('totalOrdersLabel').textContent = `${yearFilter} Total Orders`;
+                document.getElementById('monthlyOrdersLabel').textContent = `${monthNames[currentMonth]} ${yearFilter} Orders`;
+                document.getElementById('monthlyRevenueLabel').textContent = `${monthNames[currentMonth]} ${yearFilter} Revenue`;
+                document.getElementById('yearlyRevenueLabel').textContent = `${yearFilter} Total Revenue`;
+            } else {
+                // No filters - show current month/year data
+                monthlyRevenue = allOrders
+                    .filter(order => {
+                        const orderDate = new Date(order.createdAt);
+                        return orderDate.getFullYear() === currentYear &&
+                            orderDate.getMonth() === currentMonth;
+                    })
+                    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+                yearlyRevenue = allOrders
+                    .filter(order => new Date(order.createdAt).getFullYear() === currentYear)
+                    .reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+                monthlyOrders = allOrders
+                    .filter(order => {
+                        const orderDate = new Date(order.createdAt);
+                        return orderDate.getFullYear() === currentYear &&
+                            orderDate.getMonth() === currentMonth;
+                    }).length;
+
+                // Update labels to default
+                document.getElementById('totalOrdersLabel').textContent = 'Total Orders (All Time)';
+                document.getElementById('monthlyOrdersLabel').textContent = "This Month's Orders";
+                document.getElementById('monthlyRevenueLabel').textContent = "This Month's Revenue";
+                document.getElementById('yearlyRevenueLabel').textContent = "This Year's Revenue";
+            }
+
+            // Update the display
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('monthlyOrders').textContent = monthlyOrders;
+            document.getElementById('monthlyRevenue').textContent = '₹' + monthlyRevenue.toFixed(2);
+            document.getElementById('yearlyRevenue').textContent = '₹' + yearlyRevenue.toFixed(2);
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('searchCustomer').value = '';
+            document.getElementById('searchMonth').value = '';
+            document.getElementById('searchYear').value = '';
+            displayOrders(allOrders);
+            loadStatistics(); // Reload original statistics
+        }
+
+        // Upload photo
+        async function uploadPhoto() {
+            const fileInput = document.getElementById('photoInput');
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('profileImage', file);
+
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Profile photo updated successfully!');
+                    loadProfile(); // Reload profile to show new photo
+                } else {
+                    alert('Failed to update profile photo');
+                }
+            } catch (error) {
+                console.error('Error uploading photo:', error);
+                alert('Error uploading photo');
+            }
+        }
+
+        // Update profile
+        async function updateProfile() {
+            const phone = document.getElementById('adminPhone').value;
+            const restaurantName = document.getElementById('restaurantName').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+                    },
+                    body: JSON.stringify({ phone, restaurantName })
+                });
+
+                if (response.ok) {
+                    alert('Profile updated successfully!');
+                    loadProfile();
+                } else {
+                    alert('Failed to update profile');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert('Error updating profile');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            adminAPI.logout();
+        }
+
+        // Initialize
+        loadProfile();
+        loadStatistics();
+        loadOrders();
+    </script>
+</body>
+
+</html>

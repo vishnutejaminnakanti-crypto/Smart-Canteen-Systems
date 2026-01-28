@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Signup - Smart Canteen System</title>
+  <link rel="icon" type="images/icon" href="download (1).png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: #002f43;
+      background-image: url('smart.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .ad {
+      width: 100%;
+      height: 100px;
+      background-color: #146552;
+      padding: 10px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ad a {
+      text-decoration: none;
+      color: white;
+      margin-top: 5px;
+      padding-top: 40px;
+    }
+
+    .sign {
+      background-repeat: no-repeat;
+      height: calc(100vh - 60px);
+      display: flex;
+      justify-content: left;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background-color: rgb(240, 255, 248);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      height: 520px;
+    }
+
+    .card h1 {
+      margin-bottom: 20px;
+    }
+
+    .user {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding-top: 5px;
+    }
+
+    .user input {
+      border-radius: 10px;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+    }
+
+    .user label {
+      text-align: left;
+    }
+
+    .user button {
+      border-radius: 10px;
+      padding: 10px;
+      background: #146552;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .user button:hover {
+      background: #0d4437;
+    }
+
+    .user button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      background: #fee;
+      color: #c33;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .success-message {
+      background: #efe;
+      color: #3c3;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="ad">
+    <h1>SMART CANTEEN SYSTEM</h1>
+    <a href="login.html">SIGNIN</a>
+  </header>
+  <main class="sign">
+    <div class="card">
+      <h1 align="center">SIGNUP</h1>
+      <div id="errorMessage" class="error-message"></div>
+      <div id="successMessage" class="success-message"></div>
+      <div class="user">
+        <form align="center" id="signupForm">
+          <label for="username">Username:</label>
+          <input type="text" id="username" name="username" style="border-radius: 10px;" required><br><br>
+          <label for="email">Email: </label>
+          <input type="email" id="email" name="email" required><br><br>
+          <label for="phone">Phone Number:</label>
+          <input type="tel" id="phone" name="phone" style="border-radius: 10px;" required><br><br>
+          <label for="restaurantName">Restaurant Name:</label>
+          <input type="text" id="restaurantName" name="restaurantName" style="border-radius: 10px;" required><br><br>
+          <label for="password"><b>PASSWORD:</b></label>
+          <input type="password" id="password" name="password" style="border-radius: 10px;" required
+            minlength="6"><br><br>
+          <button type="submit" id="signupBtn">SIGNUP</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="frontend/js/api.js"></script>
+  <script>
+    const signupForm = document.getElementById('signupForm');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const signupBtn = document.getElementById('signupBtn');
+
+    // Check if already logged in
+    if (adminAPI.isLoggedIn()) {
+      window.location.href = 'adminhomepage.html';
+    }
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideMessages();
+
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const restaurantName = document.getElementById('restaurantName').value;
+      const password = document.getElementById('password').value;
+
+      if (password.length < 6) {
+        showError('Password must be at least 6 characters long');
+        return;
+      }
+
+      signupBtn.disabled = true;
+      signupBtn.textContent = 'Creating Account...';
+
+      try {
+        await adminAPI.signup({ username, email, password, restaurantName, phone });
+        showSuccess('Account created successfully! Redirecting...');
+        setTimeout(() => {
+          window.location.href = 'adminhomepage.html';
+        }, 1500);
+      } catch (error) {
+        showError(error.message);
+        signupBtn.disabled = false;
+        signupBtn.textContent = 'SIGNUP';
+      }
+    });
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+    }
+
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+    }
+
+    function hideMessages() {
+      errorMessage.style.display = 'none';
+      successMessage.style.display = 'none';
+    }
+  </script>
+</body>
+
+</html>

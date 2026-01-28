@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Canteen System</title>
+  <link rel="icon" type="images/icon" href="logo-search-grid-2x.png">
+  <link rel="stylesheet" href="adminhomepage.css">
+</head>
+
+<body>
+  <header>
+    <h1>Smart Canteen System</h1>
+    <input type="text" id="searchBar" placeholder="Search food..." onkeyup="searchFood()">
+    <div class="header-actions">
+      <div class="profile"><a href="account.html" style="color: white; text-decoration: none;">My Account</a></div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <section class="categories">
+    <div class="category">Sandwiches</div>
+    <div class="category">Meals</div>
+    <div class="category">Drinks</div>
+    <div class="category">Snacks</div>
+  </section>
+  <main class="food-list" id="food-list" style="margin-left: 40px;">
+    <!-- Menu items will be loaded dynamically from database -->
+  </main>
+  <footer id="footer">
+    <p>&copy; 2025 Smart Canteen System.All Rights Reserved</p>
+  </footer>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    // Auth Check
+    if (!adminAPI.isLoggedIn()) {
+      window.location.href = 'login.html';
+    }
+
+    let allItems = [];
+
+    async function loadAdminMenu() {
+      try {
+        const items = await menuAPI.getMyMenu();
+        allItems = items;
+        renderAdminMenu(items);
+      } catch (error) {
+        if (error.message.includes('Authentication')) {
+          window.location.href = 'login.html';
+        }
+        console.error('Error loading menu:', error);
+      }
+    }
+
+    function renderAdminMenu(items) {
+      const foodList = document.getElementById('food-list');
+
+      // Clear ALL items (including static ones)
+      foodList.innerHTML = '';
+
+      // Add "Add New Item" Card first
+      const addCard = document.createElement('div');
+      addCard.className = 'food-card add-card';
+      addCard.onclick = () => openModal();
+      addCard.innerHTML = `
+        <div class="add-icon">+</div>
+        <h3>Add New Item</h3>
+      `;
+      foodList.appendChild(addCard);
+
+      // Add items from database
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'food-card';
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='images/sandwich.jpg'">
+          <div class="food-info">
+            <h3>${item.name}</h3>
+            <p>₹${item.price}</p>
+            <p style="font-size: 0.8em; color: #aaa;">${item.category}</p>
+            <button onclick="deleteItem('${item._id}')" style="background: darkred;">DELETE</button>
+            <button onclick="openModal('${item._id}')">EDIT</button>
+          </div>
+        `;
+        foodList.appendChild(card);
+      });
+    }
+
+    async function deleteItem(id) {
+      if (confirm('Are you sure you want to delete this item?')) {
+        try {
+          await menuAPI.delete(id);
+          loadAdminMenu(); // Reload
+        } catch (error) {
+          alert('Error deleting item: ' + error.message);
+        }
+      }
+    }
+
+    // Modal & Form Logic
+    const modal = document.getElementById('itemModal');
+    let isEditing = false;
+    let editId = null;
+
+    function openModal(id = null) {
+      const modalElement = document.getElementById('itemModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const form = document.getElementById('itemForm');
+
+      modalElement.style.display = 'flex';
+
+      if (id) {
+        isEditing = true;
+        editId = id;
+        modalTitle.innerText = 'Edit Item';
+        const item = allItems.find(i => i._id === id);
+        form.itemName.value = item.name;
+        form.itemPrice.value = item.price;
+        form.itemCategory.value = item.category;
+        // Image handling for edit is tricky with file input, usually we ask for new image or keep old
+      } else {
+        isEditing = false;
+        editId = null;
+        modalTitle.innerText = 'Add New Item';
+        form.reset();
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').style.display = 'none';
+    }
+
+    // Close on outside click
+    window.onclick = function (event) {
+      const modalElement = document.getElementById('itemModal');
+      if (event.target == modalElement) {
+        closeModal();
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const form = event.target;
+
+      const formData = new FormData();
+      formData.append('name', form.itemName.value);
+      formData.append('price', form.itemPrice.value);
+      formData.append('category', form.itemCategory.value);
+
+      if (form.itemImage.files[0]) {
+        formData.append('image', form.itemImage.files[0]);
+      } else if (!isEditing) {
+        alert('Please select an image');
+        return;
+      }
+
+      try {
+        if (isEditing) {
+          await menuAPI.update(editId, formData);
+        } else {
+          await menuAPI.create(formData);
+        }
+        closeModal();
+        loadAdminMenu();
+      } catch (error) {
+        alert('Error saving item: ' + error.message);
+      }
+    }
+
+    // Search Functionality
+    function searchFood() {
+      let input = document.getElementById('searchBar').value.toLowerCase();
+      let foodCards = document.querySelectorAll('.food-card:not(.add-card)');
+      foodCards.forEach(card => {
+        let itemName = card.querySelector('h3').innerText.toLowerCase();
+        card.style.display = itemName.includes(input) ? 'block' : 'none';
+      });
+    }
+
+    // Dropdown toggle
+    function toggleDropdown() {
+      const dropdown = document.getElementById('accountDropdown');
+      dropdown.classList.toggle('show');
+      if (dropdown.classList.contains('show')) {
+        loadStats();
+      }
+    }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function (event) {
+      if (!event.target.matches('.profile')) {
+        const dropdown = document.getElementById('accountDropdown');
+        if (dropdown && dropdown.classList.contains('show')) {
+          dropdown.classList.remove('show');
+        }
+      }
+    });
+
+    // Load statistics
+    async function loadStats() {
+      try {
+        const response = await fetch('http://localhost:3000/api/orders', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+          }
+        });
+
+        if (response.ok) {
+          const orders = await response.json();
+          const totalOrders = orders.length;
+          const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+
+          document.getElementById('totalOrders').textContent = totalOrders;
+          document.getElementById('totalRevenue').textContent = `₹${totalRevenue.toFixed(2)}`;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    // Logout
+    function logout() {
+      adminAPI.logout();
+    }
+
+    // Initial Load
+    loadAdminMenu();
+  </script>
+</body>
+<!-- Modal HTML Structure -->
+<div id="itemModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">Add New Item</h2>
+    <form id="itemForm" class="modal-form" onsubmit="handleFormSubmit(event)">
+      <input type="text" name="itemName" placeholder="Item Name" required>
+      <input type="number" name="itemPrice" placeholder="Price (₹)" required>
+      <select name="itemCategory" required>
+        <option value="" disabled selected>Select Category</option>
+        <option value="Veg">Veg</option>
+        <option value="Non-Veg">Non-Veg</option>
+        <option value="Snacks">Snacks</option>
+      </select>
+      <label style="display:block; text-align:left; margin-top:10px;">Item Image:</label>
+      <input type="file" name="itemImage" accept="image/*">
+      <button type="submit">Save Item</button>
+    </form>
+  </div>
+</div>
+
+</html>
