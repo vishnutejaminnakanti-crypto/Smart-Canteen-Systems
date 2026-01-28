@@ -432,10 +432,10 @@ fsdproject/
 
 **Project Type**: Full Stack Development (FSD) Project  
 **Academic Year**: 2025  
-**Institution**: [Your Institution Name]
+**Institution**: Vasireddy Venkatadri Institution of Technology
 
 ### Team Members
-- **Developer**: Srikanth
+- **Developer**: Srikanth, Vishnu Priya.
 - **Role**: Full Stack Developer
 
 ---
@@ -450,8 +450,7 @@ This project is created for educational purposes as part of a Full Stack Develop
 
 For questions, issues, or suggestions:
 - Create an issue in the repository
-- Contact: [Your Email]
-
+- Contact: 6301110543
 ---
 
 ## 🙏 Acknowledgments
